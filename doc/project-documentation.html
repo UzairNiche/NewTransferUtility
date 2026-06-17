@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Niche Transfer Utility — Project Documentation</title>
+  <style>
+    :root {
+      --primary: #1565c0;
+      --primary-light: #e3f2fd;
+      --accent: #0d47a1;
+      --text: #212121;
+      --muted: #616161;
+      --border: #e0e0e0;
+      --bg: #fafafa;
+      --code-bg: #f5f5f5;
+      --success: #2e7d32;
+      --warning: #f57f17;
+      --danger: #c62828;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.7;
+    }
+
+    /* ─── Layout ─────────────────────────────────────────── */
+    .layout { display: flex; min-height: 100vh; }
+
+    nav {
+      width: 260px;
+      flex-shrink: 0;
+      background: #fff;
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 24px 0;
+    }
+
+    nav .logo {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    nav .logo h2 { font-size: 1rem; color: var(--primary); font-weight: 700; }
+    nav .logo span { font-size: 0.78rem; color: var(--muted); }
+
+    nav ul { list-style: none; }
+    nav ul li a {
+      display: block;
+      padding: 7px 20px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    nav ul li a:hover,
+    nav ul li a.active {
+      color: var(--primary);
+      border-left-color: var(--primary);
+      background: var(--primary-light);
+    }
+    nav ul li.section-header {
+      padding: 14px 20px 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9e9e9e;
+    }
+
+    main {
+      flex: 1;
+      max-width: 900px;
+      padding: 48px 56px;
+    }
+
+    /* ─── Typography ──────────────────────────────────────── */
+    h1 { font-size: 2rem; color: var(--primary); margin-bottom: 8px; }
+    h2 { font-size: 1.4rem; color: var(--accent); margin: 48px 0 16px; padding-bottom: 6px; border-bottom: 2px solid var(--border); }
+    h3 { font-size: 1.05rem; color: var(--text); margin: 28px 0 10px; }
+    h4 { font-size: 0.9rem; color: var(--muted); margin: 18px 0 6px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    p { margin-bottom: 12px; }
+
+    .subtitle { color: var(--muted); font-size: 1rem; margin-bottom: 6px; }
+    .meta { display: flex; gap: 24px; flex-wrap: wrap; margin: 20px 0 36px; }
+    .meta-item { font-size: 0.82rem; color: var(--muted); }
+    .meta-item strong { color: var(--text); }
+
+    /* ─── Components ──────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+    .badge-blue { background: #bbdefb; color: #0d47a1; }
+    .badge-green { background: #c8e6c9; color: #1b5e20; }
+    .badge-orange { background: #ffe0b2; color: #e65100; }
+    .badge-red { background: #ffcdd2; color: #b71c1c; }
+    .badge-gray { background: #f5f5f5; color: #616161; }
+
+    code {
+      font-family: 'Consolas', 'Cascadia Code', monospace;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 0.875em;
+    }
+
+    pre {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      border-radius: 8px;
+      padding: 20px;
+      overflow-x: auto;
+      font-family: 'Consolas', 'Cascadia Code', monospace;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      margin: 16px 0;
+    }
+    pre code { background: none; border: none; padding: 0; color: inherit; font-size: inherit; }
+
+    .callout {
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 16px 0;
+      border-left: 4px solid;
+      font-size: 0.9rem;
+    }
+    .callout-info { background: #e3f2fd; border-color: var(--primary); }
+    .callout-warn { background: #fff8e1; border-color: #f9a825; }
+    .callout-danger { background: #ffebee; border-color: var(--danger); }
+    .callout-success { background: #e8f5e9; border-color: var(--success); }
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.875rem;
+    }
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      background: var(--primary-light);
+      color: var(--accent);
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    td {
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #fafafa; }
+
+    ul, ol { padding-left: 22px; margin-bottom: 12px; }
+    li { margin-bottom: 5px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .card h3 { margin-top: 0; font-size: 0.95rem; color: var(--primary); }
+    .card ul { margin: 0; }
+
+    .arch-box {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      text-align: center;
+      font-size: 0.85rem;
+      margin: 20px 0;
+    }
+    .arch-layer {
+      background: var(--primary-light);
+      border: 1px solid #90caf9;
+      border-radius: 6px;
+      padding: 10px 18px;
+      margin: 6px 0;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .arch-arrow { color: var(--muted); margin: 4px 0; font-size: 1.2rem; }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    .toc-skip { display: none; }
+    section { scroll-margin-top: 24px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<div class="layout">
+<nav>
+  <div class="logo">
+    <h2>Niche Transfer Utility</h2>
+    <span>Project Documentation</span>
+  </div>
+  <ul>
+    <li class="section-header">Overview</li>
+    <li><a href="#overview">Project Overview</a></li>
+    <li><a href="#purpose">Purpose &amp; Scope</a></li>
+    <li><a href="#tech-stack">Technology Stack</a></li>
+
+    <li class="section-header">Architecture</li>
+    <li><a href="#architecture">Architecture Overview</a></li>
+    <li><a href="#folder-structure">Folder Structure</a></li>
+    <li><a href="#layer-breakdown">Layer Breakdown</a></li>
+
+    <li class="section-header">Features</li>
+    <li><a href="#style-transfer">Style Transfer</a></li>
+    <li><a href="#order-transfer">Sales Order Transfer</a></li>
+    <li><a href="#invoice-transfer">Invoice Transfer</a></li>
+    <li><a href="#audit-trail">Audit Trail</a></li>
+
+    <li class="section-header">Data &amp; Database</li>
+    <li><a href="#databases">Database Overview</a></li>
+    <li><a href="#models">Key Data Models</a></li>
+    <li><a href="#rms-import-tables">RMS Import Tables</a></li>
+
+    <li class="section-header">Setup</li>
+    <li><a href="#prerequisites">Prerequisites</a></li>
+    <li><a href="#configuration">Configuration</a></li>
+    <li><a href="#build-run">Build &amp; Run</a></li>
+
+    <li class="section-header">Continuation</li>
+    <li><a href="#known-state">Known State</a></li>
+    <li><a href="#report-view">Report View (Pending)</a></li>
+    <li><a href="#extending">Extending the App</a></li>
+    <li><a href="#logging">Logging</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
+<main>
+
+  <!-- HEADER -->
+  <section id="overview">
+    <h1>Niche Transfer Utility</h1>
+    <p class="subtitle">ERP ↔ RMS Data Transfer Desktop Application</p>
+    <div class="meta">
+      <span class="meta-item"><strong>Version:</strong> 1.0.0</span>
+      <span class="meta-item"><strong>Release Date:</strong> 2025-12-18</span>
+      <span class="meta-item"><strong>Runtime:</strong> .NET 8 / WPF (net8.0-windows)</span>
+    </div>
+
+  </section>
+
+  <!-- PURPOSE -->
+  <section id="purpose">
+    <h2>Purpose &amp; Scope</h2>
+    <p>
+      The <strong>Niche Transfer Utility</strong> is an internal desktop tool built for the Niche retail business. It bridges two separate business systems:
+    </p>
+    <ul>
+      <li><strong>ERP</strong> — a Microsoft Access database (<code>NGS10.accdb</code>) used for garment management (styles, orders, invoices).</li>
+      <li><strong>RMS</strong> — a SQL Server database (<code>RMS_Yeronga_Headoffice</code>) used as the retail management system.</li>
+    </ul>
+    <p>
+      Staff use this utility to push data from ERP into RMS on demand, avoiding double-entry and reducing sync errors. The application is a standalone WPF desktop app run locally on a Windows machine that has network access to both databases.
+    </p>
+
+    <h3>What Is Currently Supported</h3>
+    <ul>
+      <li>Style (garment product) transfer from ERP to RMS</li>
+      <li>Sales Order transfer from ERP to RMS</li>
+      <li>Invoice transfer from ERP to RMS</li>
+      <li>File-based audit logging for every transfer operation</li>
+    </ul>
+  </section>
+
+  <!-- TECH STACK -->
+  <section id="tech-stack">
+    <h2>Technology Stack</h2>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Core Framework</h3>
+        <ul>
+          <li>.NET 8.0 (net8.0-windows)</li>
+          <li>WPF (Windows Presentation Foundation)</li>
+          <li>C# (async/await throughout)</li>
+          <li>XAML for UI markup</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>UI &amp; Theming</h3>
+        <ul>
+          <li>MaterialDesignThemes v5.2.0</li>
+          <li>MaterialDesignColors v5.2.0</li>
+          <li>TabControl-based navigation</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Data Access</h3>
+        <ul>
+          <li>Dapper v2.1.66 (micro-ORM)</li>
+          <li>Microsoft.Data.SqlClient v6.1.2</li>
+          <li>System.Data.OleDb v9.0.10 (MS Access)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>DI &amp; Config</h3>
+        <ul>
+          <li>Microsoft.Extensions.DependencyInjection v9.0.10</li>
+          <li>Microsoft.Extensions.Configuration v9.0.10</li>
+          <li>Microsoft.Extensions.Configuration.Json v9.0.10</li>
+        </ul>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Package</th><th>Version</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Dapper</td><td>2.1.66</td><td>Lightweight SQL query mapping</td></tr>
+        <tr><td>MaterialDesignThemes</td><td>5.2.0</td><td>Material UI components</td></tr>
+        <tr><td>MaterialDesignColors</td><td>5.2.0</td><td>Color palette for Material Design</td></tr>
+        <tr><td>Microsoft.Data.SqlClient</td><td>6.1.2</td><td>SQL Server connectivity (RMS + UtilityDB)</td></tr>
+        <tr><td>Microsoft.Extensions.Configuration</td><td>9.0.10</td><td>Config abstraction</td></tr>
+        <tr><td>Microsoft.Extensions.Configuration.Json</td><td>9.0.10</td><td>appsettings.json loading</td></tr>
+        <tr><td>Microsoft.Extensions.DependencyInjection</td><td>9.0.10</td><td>IoC container</td></tr>
+        <tr><td>System.Data.OleDb</td><td>9.0.10</td><td>MS Access (ERP) connectivity</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <hr />
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture">
+    <h2>Architecture Overview</h2>
+    <p>The application follows a classic layered architecture — Presentation → Service → Repository → Data Access — with dependency injection wiring everything together at startup.</p>
+
+    <div class="arch-box">
+      <div class="arch-layer">Presentation Layer — Views (TransferView, ReportView, MainWindow)</div>
+      <div class="arch-arrow">↕</div>
+      <div class="arch-layer">Service Layer — Business Logic (GetStyleERPDataServ, GetSalesOrderERPDataServ, GetInvoiceERPDataServ, FileLoggerServ)</div>
+      <div class="arch-arrow">↕</div>
+      <div class="arch-layer">Repository Layer — Data Orchestration (ProductRepository: StyleTransfer, OrderTransfer)</div>
+      <div class="arch-arrow">↕</div>
+      <div class="arch-layer">Data Access Layer — DapperHelper (ERP/Access, RMS/SQL Server, UtilityDB/SQL Server)</div>
+    </div>
+
+    <h3>Dependency Injection Wiring</h3>
+    <p>All wiring happens in <code>App.xaml.cs</code> using the Microsoft DI container:</p>
+    <pre><code>// App.xaml.cs (simplified)
+var services = new ServiceCollection();
+services.AddSingleton&lt;IConfiguration&gt;(config);
+services.AddTransient&lt;IProductRepository, ProductRepository&gt;();
+services.AddTransient&lt;MainWindow&gt;();
+_serviceProvider = services.BuildServiceProvider();</code></pre>
+
+    <h3>Async Pattern</h3>
+    <p>All database operations are async/await. The UI remains responsive during long-running transfers. Progress is reported via a <code>ProgressBar</code> and status label in <code>TransferView</code>.</p>
+  </section>
+
+  <!-- FOLDER STRUCTURE -->
+  <section id="folder-structure">
+    <h2>Folder Structure</h2>
+    <pre><code>NicheTranferUtilitiy/
+│
+├── App.xaml                        # WPF application definition
+├── App.xaml.cs                     # DI container setup &amp; app startup
+├── MainWindow.xaml                 # Root window — tab host
+├── MainWindow.xaml.cs
+├── appsettings.json                # DB connection strings &amp; app metadata
+├── NicheTranferUtility.csproj      # SDK-style project file (.NET 8 / WPF)
+│
+├── Views/
+│   ├── TransferView.xaml           # Main data transfer UI (all transfer modes)
+│   ├── TransferView.xaml.cs        # Code-behind (~465 lines, event handlers)
+│   ├── ReportView.xaml             # Placeholder — report view (not yet implemented)
+│   └── ReportView.xaml.cs
+│
+├── Models/
+│   ├── Product.cs                  # Product / style model
+│   ├── Order.cs                    # Order header model
+│   ├── StyleItem.cs                # Lightweight style reference
+│   ├── Season.cs                   # Season lookup model
+│   ├── PricePoint.cs               # Price point model
+│   ├── Location.cs                 # RMS location model
+│   ├── StyleCountInfo.cs           # Aggregate count for styles
+│   ├── OrderCountInfo.cs           # Aggregate count for orders
+│   ├── InvoiceCountInfo.cs         # Aggregate count for invoices
+│   ├── StyleTransferFilter.cs      # Enum: Tagged | Untagged | All
+│   ├── RMSDbModel/                 # Import table DTOs (map to RMS tbl_Import_* tables)
+│   │   ├── tbl_Import_Seasons.cs
+│   │   ├── tbl_Import_Colors.cs
+│   │   ├── tbl_Import_SizesP.cs
+│   │   ├── tbl_Import_Styles.cs
+│   │   ├── tbl_Import_Products.cs
+│   │   ├── tbl_Import_PO.cs
+│   │   ├── tbl_Import_POLine.cs
+│   │   └── tbl_Import_Suppliers.cs
+│   └── ERPModel/                   # Models for reading ERP (Access) data
+│
+├── Services/
+│   ├── IServ/                      # Service interfaces
+│   │   ├── IGetStyleERPDataServ.cs
+│   │   ├── IGetSalesOrderERPDataServ.cs
+│   │   ├── IGetInvoiceERPDataServ.cs
+│   │   └── IFileLoggerServ.cs
+│   └── Serv/                       # Service implementations
+│       ├── GetStyleERPDataServ.cs
+│       ├── GetSalesOrderERPDataServ.cs
+│       ├── GetInvoiceERPDataServ.cs
+│       └── FileLoggerServ.cs
+│
+├── Repository/
+│   ├── IRepo/
+│   │   └── IProductRepository.cs
+│   └── Repo/
+│       ├── ProductRepository.cs               # Core repository + DI constructor
+│       ├── ProductRepository.StyleTransfer.cs  # Partial: style transfer logic
+│       └── ProductRepository.OrderTransfer.cs  # Partial: order/invoice transfer logic
+│
+└── DbContext/
+    ├── IDapperHelper.cs
+    └── DapperHelper.cs             # Connection factory for ERP, RMS, UtilityDB</code></pre>
+  </section>
+
+  <!-- LAYER BREAKDOWN -->
+  <section id="layer-breakdown">
+    <h2>Layer Breakdown</h2>
+
+    <h3>DapperHelper (DbContext)</h3>
+    <p>The central connection factory. It reads connection strings from <code>appsettings.json</code> and provides typed connection objects to the rest of the app.</p>
+    <ul>
+      <li><code>GetERP()</code> — returns an OleDb connection to the Access ERP database.</li>
+      <li><code>GetRMS()</code> — returns a SQL Server connection to the RMS database.</li>
+      <li><code>GetUtility()</code> — returns a SQL Server connection to the UtilityDB (audit/logging tables).</li>
+    </ul>
+
+    <h3>Repository Layer</h3>
+    <p>
+      <code>ProductRepository</code> is split across three partial class files to keep the file size manageable. It injects service classes rather than hitting the DB directly, acting as an orchestrator.
+    </p>
+    <ul>
+      <li><code>ProductRepository.cs</code> — constructor, shared fields.</li>
+      <li><code>ProductRepository.StyleTransfer.cs</code> — <code>IProductRepository</code> methods for styles.</li>
+      <li><code>ProductRepository.OrderTransfer.cs</code> — <code>IProductRepository</code> methods for orders and invoices.</li>
+    </ul>
+
+    <h3>Service Layer</h3>
+    <p>Each service is responsible for a specific domain area and holds the core business logic and SQL queries.</p>
+
+    <table>
+      <thead>
+        <tr><th>Service</th><th>Responsibility</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>GetStyleERPDataServ</code></td><td>Reads style data from ERP (Access); inserts seasons, colors, sizes, style headers, and products into RMS import tables.</td></tr>
+        <tr><td><code>GetSalesOrderERPDataServ</code></td><td>Reads sales orders from ERP; writes PO and PO line records to RMS.</td></tr>
+        <tr><td><code>GetInvoiceERPDataServ</code></td><td>Reads invoices from ERP; writes invoice-related import records to RMS.</td></tr>
+        <tr><td><code>FileLoggerServ</code></td><td>Writes timestamped log files to the configured <code>LogDirectory</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Presentation Layer (TransferView)</h3>
+    <p>
+      <code>TransferView.xaml.cs</code> is the largest file (~465 lines). It handles all UI events and wires UI state to the repository calls. There is no ViewModel — data binding is done in code-behind. If you introduce MVVM in future, this is the file to refactor.
+    </p>
+  </section>
+
+  <hr />
+
+  <!-- STYLE TRANSFER -->
+  <section id="style-transfer">
+    <h2>Feature: Style Transfer</h2>
+    <p>Transfers garment style definitions from ERP to RMS. This is the primary feature of the application.</p>
+
+    <h3>What It Transfers</h3>
+    <ul>
+      <li><strong>Seasons</strong> — mapped to <code>tbl_Import_Seasons</code></li>
+      <li><strong>Colors</strong> — mapped to <code>tbl_Import_Colors</code></li>
+      <li><strong>Sizes</strong> — mapped to <code>tbl_Import_SizesP</code></li>
+      <li><strong>Style Headers</strong> — mapped to <code>tbl_Import_Styles</code></li>
+      <li><strong>Style Variants (Products)</strong> — mapped to <code>tbl_Import_Products</code></li>
+    </ul>
+
+    <h3>Filter Options</h3>
+    <table>
+      <thead><tr><th>Option</th><th>Behaviour</th></tr></thead>
+      <tbody>
+        <tr><td>All</td><td>Transfers every style from ERP regardless of tag status.</td></tr>
+        <tr><td>Tagged</td><td>Only transfers styles marked as tagged in ERP.</td></tr>
+        <tr><td>Untagged</td><td>Only transfers styles not yet tagged.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Season Mapping Options</h3>
+    <table>
+      <thead><tr><th>Option</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>Default</td><td>Uses the style's native season from ERP.</td></tr>
+        <tr><td>Department as Season</td><td>Maps ERP department to RMS season field.</td></tr>
+        <tr><td>Category as Season</td><td>Maps ERP category to RMS season field.</td></tr>
+        <tr><td>Range</td><td>Uses the style's range value as the season.</td></tr>
+        <tr><td>Story</td><td>Uses the style's story value as the season.</td></tr>
+        <tr><td>User-Defined</td><td>User enters a free-text season value in the UI.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Price Configuration</h3>
+    <p>Before transfer the user selects:</p>
+    <ul>
+      <li><strong>RMS Cost Price</strong> — which ERP price field maps to RMS cost.</li>
+      <li><strong>Retail Price Points</strong> — one or more ERP price fields that become RMS retail price points.</li>
+    </ul>
+  </section>
+
+  <!-- ORDER TRANSFER -->
+  <section id="order-transfer">
+    <h2>Feature: Sales Order Transfer</h2>
+    <p>Transfers purchase/sales orders from ERP to the RMS import tables (<code>tbl_Import_PO</code>, <code>tbl_Import_POLine</code>).</p>
+
+    <h3>Transfer Modes</h3>
+    <ul>
+      <li><strong>Bulk</strong> — transfers all qualifying orders in one operation.</li>
+      <li><strong>Single</strong> — user selects a specific order number to transfer.</li>
+    </ul>
+
+    <h3>Quantity Options</h3>
+    <ul>
+      <li><strong>Original Quantity</strong> — uses the original ordered quantity.</li>
+      <li><strong>Balance Quantity</strong> — uses the outstanding (un-received) quantity.</li>
+    </ul>
+
+    <h3>Location Mapping</h3>
+    <p>User selects the <strong>Issue Location</strong> and <strong>Receiving Location</strong> from RMS location lists populated at view load.</p>
+  </section>
+
+  <!-- INVOICE TRANSFER -->
+  <section id="invoice-transfer">
+    <h2>Feature: Invoice Transfer</h2>
+    <p>Transfers invoice records from ERP to RMS. Mirrors the order transfer UI with similar Bulk / Single modes.</p>
+    <ul>
+      <li>Configurable <strong>retail price</strong> and <strong>cost price</strong> mappings.</li>
+      <li>Configurable <strong>RMS location</strong> for receiving.</li>
+      <li>Supports bulk transfer of all invoices or a specific invoice by number.</li>
+    </ul>
+  </section>
+
+  <!-- AUDIT TRAIL -->
+  <section id="audit-trail">
+    <h2>Feature: Audit Trail</h2>
+    <p>Every transfer operation is logged in two ways:</p>
+
+    <h3>File Logs</h3>
+    <p>
+      <code>FileLoggerServ</code> writes timestamped <code>.txt</code> or <code>.log</code> files to the directory specified by <code>ConnectionStrings:LogDirectory</code> in <code>appsettings.json</code>.
+      Each log entry includes the transfer type, filter applied, start time, end time, and success/failure status.
+    </p>
+
+    <h3>Database Audit (UtilityDB)</h3>
+    <p>
+      Transfer operations are also recorded in the <code>UtilityDB</code> SQL Server database. This provides a queryable history of all transfers including:
+    </p>
+    <ul>
+      <li>Transfer type (Style / Order / Invoice)</li>
+      <li>Filter type used</li>
+      <li>Start and end timestamps</li>
+      <li>Success or failure status</li>
+      <li>Error messages on failure</li>
+      <li>Per-item transfer detail records</li>
+    </ul>
+  </section>
+
+  <hr />
+
+  <!-- DATABASES -->
+  <section id="databases">
+    <h2>Database Overview</h2>
+
+    <div class="callout callout-warn">
+      <strong>Important</strong>
+      The connection strings in <code>appsettings.json</code> contain hardcoded local paths and server names. Any developer continuing this work must update these values for their own environment.
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Database</th><th>Type</th><th>Config Key</th><th>Role</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>NGS10.accdb (ERP)</td>
+          <td>MS Access</td>
+          <td><code>ConnectionStrings:AccessDb</code></td>
+          <td>Source — read styles, orders, invoices</td>
+        </tr>
+        <tr>
+          <td>RMS_Yeronga_Headoffice</td>
+          <td>SQL Server</td>
+          <td><code>ConnectionStrings:SqlConnection</code></td>
+          <td>Destination — write to import tables</td>
+        </tr>
+        <tr>
+          <td>UtilityDB</td>
+          <td>SQL Server</td>
+          <td><code>ConnectionStrings:UtilityDB</code></td>
+          <td>Audit trail / transfer history</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Access Driver Requirement</h3>
+    <p>
+      The ERP database uses OleDb with the <strong>Microsoft ACE OLEDB 12.0 provider</strong>. This requires the
+      <strong>Microsoft Access Database Engine 2016 Redistributable</strong> (64-bit) to be installed on the host machine.
+      Download from Microsoft's official site if not already present.
+    </p>
+
+    <div class="callout callout-danger">
+      <strong>Architecture Mismatch Warning</strong>
+      OleDb on .NET requires the app to run as <strong>x86 or x64 matching the installed ACE driver bitness</strong>.
+      Ensure the project's target platform setting matches the installed driver. If you see "provider is not registered" errors, this is the cause.
+    </div>
+  </section>
+
+  <!-- MODELS -->
+  <section id="models">
+    <h2>Key Data Models</h2>
+
+    <table>
+      <thead>
+        <tr><th>Model</th><th>Location</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>Season</code></td><td>Models/Season.cs</td><td>Season ID + description for dropdowns</td></tr>
+        <tr><td><code>PricePoint</code></td><td>Models/PricePoint.cs</td><td>Retail price point definition</td></tr>
+        <tr><td><code>Order</code></td><td>Models/Order.cs</td><td>ERP order header</td></tr>
+        <tr><td><code>StyleItem</code></td><td>Models/StyleItem.cs</td><td>Lightweight style reference (ID + name)</td></tr>
+        <tr><td><code>Location</code></td><td>Models/Location.cs</td><td>RMS location (ID + name)</td></tr>
+        <tr><td><code>StyleCountInfo</code></td><td>Models/StyleCountInfo.cs</td><td>Aggregated style counts (total / tagged / untagged)</td></tr>
+        <tr><td><code>OrderCountInfo</code></td><td>Models/OrderCountInfo.cs</td><td>Order count aggregates</td></tr>
+        <tr><td><code>InvoiceCountInfo</code></td><td>Models/InvoiceCountInfo.cs</td><td>Invoice count aggregates</td></tr>
+        <tr><td><code>StyleTransferFilter</code></td><td>Models/StyleTransferFilter.cs</td><td>Enum: <code>All</code>, <code>Tagged</code>, <code>Untagged</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- RMS IMPORT TABLES -->
+  <section id="rms-import-tables">
+    <h2>RMS Import Tables</h2>
+    <p>Data is written to a set of staging/import tables in RMS. These are not the final RMS tables — RMS has its own import process that picks up from these tables.</p>
+
+    <table>
+      <thead>
+        <tr><th>Table Model</th><th>Target Table</th><th>Used By</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>tbl_Import_Seasons</code></td><td>tbl_Import_Seasons</td><td>Style Transfer</td></tr>
+        <tr><td><code>tbl_Import_Colors</code></td><td>tbl_Import_Colors</td><td>Style Transfer</td></tr>
+        <tr><td><code>tbl_Import_SizesP</code></td><td>tbl_Import_SizesP</td><td>Style Transfer</td></tr>
+        <tr><td><code>tbl_Import_Styles</code></td><td>tbl_Import_Styles</td><td>Style Transfer</td></tr>
+        <tr><td><code>tbl_Import_Products</code></td><td>tbl_Import_Products</td><td>Style Transfer</td></tr>
+        <tr><td><code>tbl_Import_PO</code></td><td>tbl_Import_PO</td><td>Order &amp; Invoice Transfer</td></tr>
+        <tr><td><code>tbl_Import_POLine</code></td><td>tbl_Import_POLine</td><td>Order &amp; Invoice Transfer</td></tr>
+        <tr><td><code>tbl_Import_Suppliers</code></td><td>tbl_Import_Suppliers</td><td>Order &amp; Invoice Transfer</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <hr />
+
+  <!-- PREREQUISITES -->
+  <section id="prerequisites">
+    <h2>Prerequisites</h2>
+
+    <h3>Development Machine</h3>
+    <ul>
+      <li>Windows 10/11 (WPF is Windows-only)</li>
+      <li><strong>.NET 8 SDK</strong> — <code>dotnet --version</code> should show 8.x</li>
+      <li><strong>Visual Studio 2022</strong> (Community or above) with <em>".NET desktop development"</em> workload, OR <strong>VS Code</strong> with the C# Dev Kit extension</li>
+      <li><strong>Microsoft Access Database Engine 2016 Redistributable (64-bit)</strong> — required for OleDb/Access connectivity</li>
+    </ul>
+
+    <h3>Database Access</h3>
+    <ul>
+      <li>Network/local access to the MS Access <code>.accdb</code> file (ERP)</li>
+      <li>SQL Server instance with <code>RMS_Yeronga_Headoffice</code> database (read/write on import tables)</li>
+      <li>SQL Server instance with <code>UtilityDB</code> database (read/write on audit tables)</li>
+    </ul>
+  </section>
+
+  <!-- CONFIGURATION -->
+  <section id="configuration">
+    <h2>Configuration</h2>
+    <p>All configuration lives in <code>NicheTranferUtilitiy/appsettings.json</code>. This file is copied to the output directory on build.</p>
+
+    <pre><code>{
+  "ConnectionStrings": {
+    "AccessDb":      "Provider=Microsoft.ACE.OLEDB.12.0;Data Source=&lt;path-to-NGS10.accdb&gt;",
+    "SqlConnection": "Data Source=&lt;server&gt;;Initial Catalog=RMS_Yeronga_Headoffice;Integrated Security=True;TrustServerCertificate=True",
+    "UtilityDB":     "Data Source=&lt;server&gt;;Initial Catalog=UtilitiyDB;Integrated Security=True;TrustServerCertificate=True",
+    "LogDirectory":  "&lt;path-to-log-folder&gt;"
+  },
+  "App": {
+    "Version":      "1.0.0",
+    "Release Date": "2025-12-18",
+    "Features":     ["Style Transfer", "Invoice Transfer"]
+  }
+}</code></pre>
+
+    <div class="callout callout-warn">
+      <strong>Note on UtilityDB name</strong>
+      The config key is <code>UtilityDB</code> but the database catalog is <code>UtilitiyDB</code> (typo in original DB name — keep as-is to match the actual SQL Server database name).
+    </div>
+
+    <h3>Updating for a New Environment</h3>
+    <ol>
+      <li>Replace <code>AccessDb</code> path with the actual location of the Access file.</li>
+      <li>Replace <code>&lt;server&gt;</code> in both SQL connection strings with the actual SQL Server instance name (e.g., <code>SERVERNAME\SQLEXPRESS</code>).</li>
+      <li>Set <code>LogDirectory</code> to a writable folder on the local machine.</li>
+      <li>If using SQL authentication instead of Windows auth, change <code>Integrated Security=True</code> to <code>Integrated Security=False;User Id=...;Password=...</code>.</li>
+    </ol>
+  </section>
+
+  <!-- BUILD & RUN -->
+  <section id="build-run">
+    <h2>Build &amp; Run</h2>
+
+    <h3>Using Visual Studio</h3>
+    <ol>
+      <li>Open <code>NicheTranferUtilitiy.sln</code> (or the <code>.csproj</code> directly).</li>
+      <li>Restore NuGet packages (happens automatically or via <em>Restore NuGet Packages</em>).</li>
+      <li>Update <code>appsettings.json</code> with your local connection strings.</li>
+      <li>Press <strong>F5</strong> to run in Debug, or <strong>Ctrl+F5</strong> to run without debugging.</li>
+    </ol>
+
+    <h3>Using CLI</h3>
+    <pre><code># Restore and build
+cd NicheTranferUtilitiy
+dotnet restore
+dotnet build
+
+# Run directly
+dotnet run
+
+# Publish self-contained executable (x64 Windows)
+dotnet publish -c Release -r win-x64 --self-contained true -o ./publish</code></pre>
+
+    <div class="callout callout-info">
+      <strong>First Run Checklist</strong>
+      Before first run: (1) confirm Access driver is installed, (2) verify all three connection strings are reachable, (3) confirm the log directory exists and is writable.
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- KNOWN STATE -->
+  <section id="known-state">
+    <h2>Known State at Handover</h2>
+
+    <h3>Completed &amp; Working</h3>
+    <ul>
+      <li><span class="badge badge-green">Done</span> Style Transfer — all season options, filter types, price configuration</li>
+      <li><span class="badge badge-green">Done</span> Sales Order Transfer — bulk and single modes</li>
+      <li><span class="badge badge-green">Done</span> Invoice Transfer — bulk and single modes</li>
+      <li><span class="badge badge-green">Done</span> File-based audit logging</li>
+      <li><span class="badge badge-green">Done</span> UtilityDB audit trail recording</li>
+      <li><span class="badge badge-green">Done</span> Material Design UI theming</li>
+      <li><span class="badge badge-green">Done</span> Dependency injection setup</li>
+    </ul>
+
+    <h3>Pending / Not Yet Implemented</h3>
+    <ul>
+      <li><span class="badge badge-orange">Pending</span> <strong>Report View</strong> — the tab exists in the UI but the view is a placeholder with no functionality.</li>
+      <li><span class="badge badge-orange">Pending</span> MVVM refactor — TransferView.xaml.cs is large code-behind; a ViewModel layer would improve testability.</li>
+      <li><span class="badge badge-gray">Not Started</span> Unit / integration tests — no test project exists.</li>
+      <li><span class="badge badge-gray">Not Started</span> Settings UI — connection strings are only editable by modifying <code>appsettings.json</code> manually.</li>
+    </ul>
+
+  </section>
+
+  <!-- REPORT VIEW -->
+  <section id="report-view">
+    <h2>Report View (Next Feature)</h2>
+    <p>
+      The <strong>Report</strong> tab in <code>MainWindow.xaml</code> loads <code>ReportView</code>, which is currently an empty placeholder.
+      The intended feature is a reporting screen where users can view transfer history and audit logs.
+    </p>
+
+    <h3>Suggested Implementation Path</h3>
+    <ol>
+      <li>Add a <code>GetTransferHistory()</code> method to <code>IProductRepository</code> that queries <code>UtilityDB</code> audit tables.</li>
+      <li>Add a corresponding service method in a new or existing service class.</li>
+      <li>Implement <code>ReportView.xaml</code> with a <code>DataGrid</code> showing transfer records (date, type, filter, count, status).</li>
+      <li>Optionally add date-range filter controls and an export-to-CSV button.</li>
+    </ol>
+
+    <div class="callout callout-info">
+      The audit data is already being written to <code>UtilityDB</code> — the report view just needs to read and display it.
+    </div>
+  </section>
+
+  <!-- EXTENDING -->
+  <section id="extending">
+    <h2>Extending the Application</h2>
+
+    <h3>Adding a New Transfer Type</h3>
+    <ol>
+      <li>Create a new model class in <code>Models/</code> (or <code>Models/ERPModel/</code> for source, <code>Models/RMSDbModel/</code> for destination).</li>
+      <li>Create a service interface in <code>Services/IServ/</code> and implementation in <code>Services/Serv/</code>.</li>
+      <li>Add the new service to <code>IProductRepository</code> / <code>ProductRepository</code>.</li>
+      <li>Register the service in <code>App.xaml.cs</code> DI container.</li>
+      <li>Add UI controls to <code>TransferView.xaml</code> (or a new view if the feature is large enough).</li>
+    </ol>
+
+    <h3>Adding a New Tab / View</h3>
+    <ol>
+      <li>Create <code>Views/YourView.xaml</code> + <code>.cs</code>.</li>
+      <li>Add a <code>&lt;TabItem&gt;</code> in <code>MainWindow.xaml</code> pointing to the new view.</li>
+      <li>Register the view in the DI container in <code>App.xaml.cs</code> if needed.</li>
+    </ol>
+
+    <h3>Switching to MVVM</h3>
+    <p>
+      If you want to refactor to MVVM (recommended for testability), the cleanest path is:
+    </p>
+    <ol>
+      <li>Add <strong>CommunityToolkit.Mvvm</strong> NuGet package.</li>
+      <li>Create a <code>ViewModels/</code> folder with <code>TransferViewModel.cs</code>.</li>
+      <li>Move event-handler logic from <code>TransferView.xaml.cs</code> to the ViewModel as commands and observable properties.</li>
+      <li>Set <code>DataContext</code> in <code>TransferView.xaml.cs</code> to the ViewModel (injected via DI).</li>
+    </ol>
+  </section>
+
+  <!-- LOGGING -->
+  <section id="logging">
+    <h2>Logging</h2>
+    <p>
+      <code>FileLoggerServ</code> implements <code>IFileLoggerServ</code> and writes plain-text log files.
+      The log directory is configured via <code>ConnectionStrings:LogDirectory</code> in <code>appsettings.json</code>.
+    </p>
+    <p>Log files are useful for diagnosing failed transfers. Check the latest log file in the configured directory if a transfer produces unexpected results.</p>
+    <p>
+      The UtilityDB audit tables provide a more structured history. Query them directly in SQL Server Management Studio for debugging.
+    </p>
+  </section>
+
+  <hr />
+  <p style="font-size:0.78rem;color:#9e9e9e;text-align:center;padding-bottom:40px;">
+    Niche Transfer Utility v1.0.0 &nbsp;·&nbsp; Project Documentation
+  </p>
+
+</main>
+</div>
+
+<script>
+  // Highlight active nav link on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav a[href^="#"]');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`nav a[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

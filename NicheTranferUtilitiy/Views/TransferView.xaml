@@ -1,0 +1,590 @@
+<UserControl x:Class="NicheTranferUtility.Views.TransferView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             Background="#F2F5F9"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+
+        <SolidColorBrush x:Key="Primary"      Color="#2563EB"/>
+        <SolidColorBrush x:Key="PrimaryHover" Color="#1D4ED8"/>
+        <SolidColorBrush x:Key="Danger"       Color="#DC2626"/>
+        <SolidColorBrush x:Key="DangerHover"  Color="#B91C1C"/>
+        <SolidColorBrush x:Key="CardBorder"   Color="#E2E8F0"/>
+        <SolidColorBrush x:Key="LabelFg"      Color="#374151"/>
+        <SolidColorBrush x:Key="MutedFg"      Color="#6B7280"/>
+        <SolidColorBrush x:Key="HeadingFg"    Color="#111827"/>
+
+        <!-- Card -->
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background"      Value="White"/>
+            <Setter Property="CornerRadius"    Value="12"/>
+            <Setter Property="BorderBrush"     Value="{StaticResource CardBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding"         Value="22,18"/>
+            <Setter Property="Margin"          Value="0,0,0,12"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="14" ShadowDepth="1" Color="#000000" Opacity="0.045"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Field label -->
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize"          Value="12.5"/>
+            <Setter Property="Foreground"        Value="{StaticResource LabelFg}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Width"             Value="142"/>
+        </Style>
+
+        <!-- TextBox -->
+        <Style TargetType="TextBox">
+            <Setter Property="Height"                   Value="34"/>
+            <Setter Property="Padding"                  Value="9,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize"                 Value="12.5"/>
+            <Setter Property="BorderBrush"              Value="{StaticResource CardBorder}"/>
+            <Setter Property="BorderThickness"          Value="1"/>
+            <Setter Property="Background"               Value="#F9FAFB"/>
+        </Style>
+
+        <!-- ComboBox -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Height"                   Value="34"/>
+            <Setter Property="Margin"                   Value="0,0,0,0"/>
+            <Setter Property="FontSize"                 Value="12.5"/>
+            <Setter Property="Padding"                  Value="7,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush"              Value="{StaticResource CardBorder}"/>
+            <Setter Property="Background"               Value="#F9FAFB"/>
+        </Style>
+
+        <!-- RadioButton -->
+        <Style TargetType="RadioButton">
+            <Setter Property="FontSize"   Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource LabelFg}"/>
+            <Setter Property="Margin"     Value="0,5,0,5"/>
+            <Setter Property="Cursor"     Value="Hand"/>
+        </Style>
+
+        <!-- CheckBox -->
+        <Style TargetType="CheckBox">
+            <Setter Property="FontSize"   Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource LabelFg}"/>
+            <Setter Property="Margin"     Value="0,3,0,3"/>
+            <Setter Property="Cursor"     Value="Hand"/>
+        </Style>
+
+        <!-- Pill tab (Styles / Orders) -->
+        <Style x:Key="PillTab" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Pill" Background="Transparent" CornerRadius="7" Padding="18,7">
+                            <TextBlock x:Name="Label"
+                                       Text="{TemplateBinding Content}"
+                                       FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{StaticResource MutedFg}"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Pill"  Property="Background" Value="{StaticResource Primary}"/>
+                                <Setter TargetName="Label" Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Primary}"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsChecked"   Value="True"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Label" Property="Foreground" Value="White"/>
+                            </MultiTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Segmented toggle (Bulk / Single, Sales Orders / Invoices) -->
+        <Style x:Key="ModeToggle" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Wrap"
+                                BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
+                                CornerRadius="5" Padding="12,5" Background="White">
+                            <TextBlock x:Name="Txt"
+                                       Text="{TemplateBinding Content}"
+                                       FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{StaticResource MutedFg}"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Wrap" Property="Background"  Value="{StaticResource Primary}"/>
+                                <Setter TargetName="Wrap" Property="BorderBrush" Value="{StaticResource Primary}"/>
+                                <Setter TargetName="Txt"  Property="Foreground"  Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Buttons -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Margin"          Value="6,0"/>
+            <Setter Property="FontWeight"      Value="SemiBold"/>
+            <Setter Property="FontSize"        Value="13.5"/>
+            <Setter Property="Foreground"      Value="White"/>
+            <Setter Property="Background"      Value="{StaticResource Primary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor"          Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Btn" Background="{TemplateBinding Background}"
+                                CornerRadius="8" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Btn" Property="Background" Value="{StaticResource PrimaryHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Btn" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Btn" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Background" Value="{StaticResource Danger}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Btn" Background="{TemplateBinding Background}"
+                                CornerRadius="8" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Btn" Property="Background" Value="{StaticResource DangerHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Btn" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Btn" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Divider -->
+        <Style x:Key="Divider" TargetType="Separator">
+            <Setter Property="Background" Value="{StaticResource CardBorder}"/>
+            <Setter Property="Height"     Value="1"/>
+            <Setter Property="Margin"     Value="0,10,0,12"/>
+        </Style>
+
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="24,20,24,24">
+
+            <!-- ── Header ─────────────────────────────────────────────────────── -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock Text="Niche Transfer Utility"
+                                   FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{StaticResource HeadingFg}"/>
+                        <TextBlock Text="ERP  →  RMS Data Transfer"
+                                   FontSize="12" Foreground="{StaticResource MutedFg}"
+                                   Margin="0,3,0,0"/>
+                    </StackPanel>
+
+                    <Border Grid.Column="1"
+                            Background="#F1F5F9" CornerRadius="9" Padding="4"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="rbStyles"
+                                         Content="Styles"
+                                         IsChecked="True"
+                                         Style="{StaticResource PillTab}"/>
+                            <RadioButton x:Name="rbOrders"
+                                         Content="Orders"
+                                         Margin="2,0,0,0"
+                                         Style="{StaticResource PillTab}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ── Transfer Styles ────────────────────────────────────────────── -->
+            <Border Style="{StaticResource CardStyle}"
+                    IsEnabled="{Binding IsChecked, ElementName=rbStyles}">
+                <StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <Border Width="3" CornerRadius="2" Background="#2563EB" Margin="0,1,10,1"/>
+                        <TextBlock Text="Transfer Styles"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource HeadingFg}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="1"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Price fields -->
+                        <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="RMS Cost Price:" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox Width="220">
+                                    <ComboBoxItem Content="Garment Cost" IsSelected="True"/>
+                                    <ComboBoxItem Content="Retail Cost"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="RMS Retail Price:" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="cmbPricePoints"
+                                          SelectedValuePath="PricePointId" Width="220">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding PricePointDescription}" FontSize="12.5"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="RMS MSRP:" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="cmbMSRPPricePoints"
+                                          SelectedValuePath="PricePointId" Width="220">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding PricePointDescription}" FontSize="12.5"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Column divider -->
+                        <Border Grid.Column="1" Background="{StaticResource CardBorder}" Width="1" Margin="0,0,20,0"/>
+
+                        <!-- Bulk filter -->
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                            <TextBlock Text="Transfer scope"
+                                       FontSize="11.5" Foreground="{StaticResource MutedFg}"
+                                       Margin="0,0,0,8"/>
+                            <RadioButton x:Name="rbAllStyles"      Content="All Styles (0)"      IsChecked="True"/>
+                            <RadioButton x:Name="rbTaggedStyles"   Content="Tagged Styles (0)"/>
+                            <RadioButton x:Name="rbUntaggedStyles" Content="Untagged Styles (0)"/>
+                        </StackPanel>
+                    </Grid>
+
+                </StackPanel>
+            </Border>
+
+            <!-- ── Season Options ─────────────────────────────────────────────── -->
+            <Border Style="{StaticResource CardStyle}"
+                    IsEnabled="{Binding IsChecked, ElementName=rbStyles}">
+                <StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <Border Width="3" CornerRadius="2" Background="#0891B2" Margin="0,1,10,1"/>
+                        <TextBlock Text="Season Options"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource HeadingFg}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <RadioButton x:Name="rbDefaultSeason"
+                                 Content="Default — use each garment's own season"
+                                 IsChecked="True" Margin="0,0,0,4"/>
+                    <RadioButton x:Name="rbOtherOptions"
+                                 Content="Other Options" Margin="0,0,0,14"/>
+
+                    <WrapPanel Margin="0,0,0,6">
+                        <CheckBox x:Name="chkDepartment" Content="Department as Season" Margin="0,0,16,6" IsEnabled="False" Checked="SeasonOption_Checked"/>
+                        <CheckBox x:Name="chkCategory"   Content="Category as Season"   Margin="0,0,16,6" IsEnabled="False" Checked="SeasonOption_Checked"/>
+                        <CheckBox x:Name="chkRange"      Content="Range as Season"       Margin="0,0,16,6" IsEnabled="False" Checked="SeasonOption_Checked"/>
+                        <CheckBox x:Name="chkStory"      Content="Story as Season"       Margin="0,0,0,6"  IsEnabled="False" Checked="SeasonOption_Checked"/>
+                    </WrapPanel>
+
+                    <Separator Style="{StaticResource Divider}"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <CheckBox x:Name="chkExistingSeason"
+                                  Content="Existing Season:"
+                                  Width="142" VerticalAlignment="Center"
+                                  IsEnabled="False"
+                                  Checked="SeasonOption_Checked"
+                                  Unchecked="SeasonOption_Unchecked"/>
+                        <ComboBox x:Name="cmbExistingSeason"
+                                  SelectedValuePath="seasonId" Width="280" IsEnabled="False">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding season}"      FontWeight="SemiBold" FontSize="12.5"/>
+                                        <TextBlock Text="  —  "                 Foreground="{StaticResource MutedFg}" FontSize="12.5"/>
+                                        <TextBlock Text="{Binding description}" Foreground="{StaticResource MutedFg}" FontSize="12.5"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal">
+                        <CheckBox x:Name="chkUserDefined"
+                                  Content="User Defined:"
+                                  Width="142" VerticalAlignment="Center"
+                                  IsEnabled="False"
+                                  Checked="SeasonOption_Checked"
+                                  Unchecked="SeasonOption_Unchecked"/>
+                        <TextBox x:Name="txtUserDefinedSeason" IsEnabled="False" Width="220"/>
+                    </StackPanel>
+
+                </StackPanel>
+            </Border>
+
+            <!-- ── Transfer Orders ────────────────────────────────────────────── -->
+            <Border Style="{StaticResource CardStyle}"
+                    IsEnabled="{Binding IsChecked, ElementName=rbOrders}">
+                <StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <Border Width="3" CornerRadius="2" Background="#7C3AED" Margin="0,1,10,1"/>
+                        <TextBlock Text="Transfer Orders"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource HeadingFg}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="1"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left: fields -->
+                        <StackPanel Grid.Column="0" Margin="0,0,20,0">
+
+                            <!-- Order type toggle -->
+                            <Border Background="#F1F5F9" CornerRadius="7" Padding="3"
+                                    HorizontalAlignment="Left" Margin="0,0,0,14">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="rbSalesOrders"
+                                                 Content="Sales Orders" IsChecked="True"
+                                                 GroupName="OrderType"
+                                                 Checked="RbSalesOrders_Checked"
+                                                 Style="{StaticResource ModeToggle}"/>
+                                    <RadioButton x:Name="rbInvoices"
+                                                 Content="Invoices"
+                                                 GroupName="OrderType" Margin="3,0,0,0"
+                                                 Checked="RbInvoices_Checked"
+                                                 Style="{StaticResource ModeToggle}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="Issue from Location:" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="cmbIssueLocation" Width="240"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="Receiving Location:" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="cmbReceivingLocation" Width="240"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="RMS Retail Price:" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="cmbPricePointsOrder"
+                                          SelectedValuePath="PricePointId" Width="240">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding PricePointDescription}" FontSize="12.5"/>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <TextBlock Text="RMS Cost Price:" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox Width="240">
+                                    <ComboBoxItem Content="Sales Order Price"/>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <Separator Style="{StaticResource Divider}"/>
+
+                            <!-- Sales Order picker -->
+                            <StackPanel x:Name="pnlChooseSO" Orientation="Horizontal" Margin="0,0,0,8">
+                                <TextBlock Text="Choose Sales Order:" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="cmbSalesOrders"
+                                          SelectedValuePath="GarmentSalesOrderId" Width="300">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding GarmentSalesOrderNumber}" FontWeight="SemiBold" Width="80" FontSize="12.5"/>
+                                                <TextBlock Text="{Binding Date, StringFormat=\{0:dd/MM/yy\}}" Foreground="{StaticResource MutedFg}" FontSize="12.5"/>
+                                                <TextBlock Text="  " FontSize="12.5"/>
+                                                <TextBlock Text="{Binding DeliveryName}" Foreground="{StaticResource MutedFg}" Width="180" FontSize="12.5"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <!-- Invoice picker -->
+                            <StackPanel x:Name="pnlChooseInvoice" Orientation="Horizontal"
+                                        Margin="0,0,0,8" Visibility="Collapsed">
+                                <TextBlock Text="Choose Invoice:" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="cmbInvoices"
+                                          SelectedValuePath="InvoiceID" Width="300">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding InvoiceNumber}" FontWeight="SemiBold" Width="80" FontSize="12.5"/>
+                                                <TextBlock Text="{Binding Date, StringFormat=\{0:dd/MM/yy\}}" Foreground="{StaticResource MutedFg}" FontSize="12.5"/>
+                                                <TextBlock Text="  " FontSize="12.5"/>
+                                                <TextBlock Text="{Binding DeliveryName}" Foreground="{StaticResource MutedFg}" Width="180" FontSize="12.5"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <!-- Qty type -->
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <RadioButton x:Name="rbOriginalOrderQtys" Content="Original Order Qtys" IsChecked="True" Margin="0,0,16,0"/>
+                                <RadioButton x:Name="rbBalanceQtys" Content="Balance Qtys"/>
+                            </StackPanel>
+
+                        </StackPanel>
+
+                        <!-- Column divider -->
+                        <Border Grid.Column="1" Background="{StaticResource CardBorder}" Width="1" Margin="0,0,20,0"/>
+
+                        <!-- Right: mode + filter -->
+                        <StackPanel Grid.Column="2" VerticalAlignment="Top">
+
+                            <!-- Bulk / Single toggle -->
+                            <Border Background="#F1F5F9" CornerRadius="7" Padding="3"
+                                    HorizontalAlignment="Left" Margin="0,0,0,16">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="rbOrderBulk"
+                                                 Content="Bulk"
+                                                 GroupName="OrderMode" IsChecked="True"
+                                                 Checked="RbOrderMode_Changed"
+                                                 Style="{StaticResource ModeToggle}"/>
+                                    <RadioButton x:Name="rbOrderSingle"
+                                                 Content="Single"
+                                                 GroupName="OrderMode" Margin="3,0,0,0"
+                                                 Checked="RbOrderMode_Changed"
+                                                 Style="{StaticResource ModeToggle}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Bulk filter radios -->
+                            <StackPanel x:Name="pnlOrderBulk">
+                                <TextBlock Text="Filter by"
+                                           FontSize="11.5" Foreground="{StaticResource MutedFg}"
+                                           Margin="0,0,0,6"/>
+                                <RadioButton x:Name="rbAllOrders"      Content="All Sales Orders (0)"      IsChecked="True"/>
+                                <RadioButton x:Name="rbTaggedOrders"   Content="Tagged Sales Orders (0)"/>
+                                <RadioButton x:Name="rbUntaggedOrders" Content="Untagged Sales Orders (0)"/>
+                            </StackPanel>
+
+                            <!-- Single hint -->
+                            <StackPanel x:Name="pnlOrderSingle" Visibility="Collapsed">
+                                <Border Background="#EFF6FF" CornerRadius="8"
+                                        Padding="12,10" BorderBrush="#BFDBFE" BorderThickness="1">
+                                    <TextBlock x:Name="lblSingleOrderHint"
+                                               Text="Select a Sales Order from the dropdown on the left."
+                                               TextWrapping="Wrap"
+                                               FontSize="12" Foreground="#1D4ED8"
+                                               FontStyle="Italic" Width="160"/>
+                                </Border>
+                            </StackPanel>
+
+                        </StackPanel>
+                    </Grid>
+
+                </StackPanel>
+            </Border>
+
+            <!-- ── Progress ───────────────────────────────────────────────────── -->
+            <StackPanel x:Name="ProgressSection" Visibility="Collapsed" Margin="0,0,0,12">
+                <Border Background="White" CornerRadius="12"
+                        BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
+                        Padding="28,18">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="14" ShadowDepth="1" Color="#000000" Opacity="0.045"/>
+                    </Border.Effect>
+                    <StackPanel>
+                        <TextBlock x:Name="progressStatusText"
+                                   Text="Transferring..."
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource Primary}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,10"/>
+                        <Border CornerRadius="4" Background="#EFF6FF" ClipToBounds="True">
+                            <ProgressBar x:Name="transferProgressBar"
+                                         Minimum="0" Maximum="100" Value="0"
+                                         Height="8"
+                                         Background="Transparent"
+                                         Foreground="{StaticResource Primary}"
+                                         BorderThickness="0"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ── Action buttons ─────────────────────────────────────────────── -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                <Button x:Name="btnTransfer"
+                        Content="Transfer"
+                        Width="160" Height="44"
+                        Style="{StaticResource PrimaryButton}"
+                        Click="BtnTransfer_Click"/>
+                <Button x:Name="btnExit"
+                        Content="Exit"
+                        Width="120" Height="44"
+                        Style="{StaticResource DangerButton}"
+                        Click="BtnExit_Click"/>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
